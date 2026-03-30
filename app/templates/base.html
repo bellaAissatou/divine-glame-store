@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Divine Glamé Store{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8D5A3;
+      --gold-dark: #8B6914;
+      --noir: #0A0A0A;
+      --dark: #1A1A1A;
+      --charcoal: #2C2C2C;
+      --smoke: #888;
+      --cream: #F5F0E8;
+      --white: #FEFEFE;
+      --font-display: 'Cormorant Garamond', serif;
+      --font-body: 'Jost', sans-serif;
+      --transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--white);
+      color: var(--dark);
+      font-weight: 300;
+      line-height: 1.6;
+    }
+    /* ── NAVBAR ── */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px;
+      height: 72px;
+      background: rgba(10,10,10,0.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      transition: var(--transition);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--white); font-weight: 300; font-style: italic; }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: color 0.3s;
+      font-weight: 400;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-actions { display: flex; gap: 20px; align-items: center; }
+    .nav-icon {
+      color: rgba(255,255,255,0.75);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: color 0.3s;
+      text-decoration: none;
+      position: relative;
+    }
+    .nav-icon:hover { color: var(--gold); }
+    .cart-count {
+      position: absolute; top: -8px; right: -8px;
+      background: var(--gold); color: var(--noir);
+      font-size: 0.6rem; font-weight: 600;
+      width: 16px; height: 16px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    }
+    /* ── MAIN ── */
+    main { padding-top: 72px; min-height: 100vh; }
+    /* ── FOOTER ── */
+    footer {
+      background: var(--noir);
+      color: rgba(255,255,255,0.6);
+      padding: 64px 48px 32px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px; margin-bottom: 48px;
+    }
+    .footer-brand .logo {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--gold);
+      letter-spacing: 3px;
+      margin-bottom: 16px;
+    }
+    .footer-brand p { font-size: 0.85rem; line-height: 1.8; max-width: 280px; }
+    .footer-col h4 {
+      color: var(--white);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 10px; }
+    .footer-col ul li a {
+      color: rgba(255,255,255,0.5);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.3s;
+    }
+    .footer-col ul li a:hover { color: var(--gold); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.8rem;
+    }
+    .social-links { display: flex; gap: 16px; }
+    .social-links a { color: rgba(255,255,255,0.4); transition: color 0.3s; }
+    .social-links a:hover { color: var(--gold); }
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-block; padding: 14px 36px;
+      font-family: var(--font-body); font-size: 0.75rem;
+      font-weight: 500; letter-spacing: 2.5px; text-transform: uppercase;
+      cursor: pointer; border: none; text-decoration: none;
+      transition: var(--transition);
+    }
+    .btn-gold {
+      background: var(--gold); color: var(--noir);
+    }
+    .btn-gold:hover { background: var(--gold-dark); color: var(--white); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent; color: var(--white);
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-dark { background: var(--noir); color: var(--white); }
+    .btn-dark:hover { background: var(--charcoal); transform: translateY(-2px); }
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 32px; right: 32px; z-index: 9999;
+      background: var(--noir); color: var(--white);
+      padding: 16px 24px; font-size: 0.85rem;
+      border-left: 3px solid var(--gold);
+      transform: translateX(120%); opacity: 0;
+      transition: all 0.4s; max-width: 320px;
+    }
+    #toast.show { transform: translateX(0); opacity: 1; }
+    /* ── SEARCH OVERLAY ── */
+    #search-overlay {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(0,0,0,0.95);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    #search-overlay.active { opacity: 1; pointer-events: all; }
+    .search-inner { width: min(600px, 90vw); text-align: center; }
+    .search-inner p { color: var(--smoke); font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 24px; }
+    .search-inner input {
+      width: 100%; background: transparent;
+      border: none; border-bottom: 1px solid var(--gold);
+      color: var(--white); font-family: var(--font-display);
+      font-size: 2rem; padding: 12px 0; outline: none;
+      text-align: center;
+    }
+    .search-close {
+      position: absolute; top: 32px; right: 48px;
+      color: var(--smoke); font-size: 1.5rem; cursor: pointer;
+    }
+    @media(max-width: 768px){
+      .navbar { padding: 0 20px; }
+      .nav-links { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="/" class="nav-logo">Divine <span>Glamé</span></a>
+  <ul class="nav-links">
+    <li><a href="/">Accueil</a></li>
+    <li><a href="/shop">Boutique</a></li>
+    <li><a href="/shop?category=robes">Robes</a></li>
+    <li><a href="/shop?category=sacs">Sacs</a></li>
+    <li><a href="/about">À Propos</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a class="nav-icon" onclick="toggleSearch()"><i class="fas fa-search"></i></a>
+    <a href="/cart" class="nav-icon">
+      <i class="fas fa-shopping-bag"></i>
+      <span class="cart-count" id="cart-count">0</span>
+    </a>
+  </div>
+</nav>
+
+<!-- SEARCH OVERLAY -->
+<div id="search-overlay">
+  <span class="search-close" onclick="toggleSearch()"><i class="fas fa-times"></i></span>
+  <div class="search-inner">
+    <p>RECHERCHER</p>
+    <input type="text" id="search-input" placeholder="Que cherchez-vous?"
+           onkeydown="if(event.key==='Enter')doSearch(this.value)"/>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">DIVINE GLAMÉ</div>
+      <p>Une collection exclusive de mode féminine alliant élégance contemporaine et raffinement africain. Chaque pièce raconte une histoire.</p>
+      <div class="social-links" style="margin-top:20px">
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-facebook"></i></a>
+        <a href="#"><i class="fab fa-tiktok"></i></a>
+        <a href="#"><i class="fab fa-pinterest"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Boutique</h4>
+      <ul>
+        <li><a href="/shop?category=robes">Robes</a></li>
+        <li><a href="/shop?category=hauts">Hauts</a></li>
+        <li><a href="/shop?category=pantalons">Pantalons</a></li>
+        <li><a href="/shop?category=sacs">Sacs</a></li>
+        <li><a href="/shop?category=accessoires">Accessoires</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Aide</h4>
+      <ul>
+        <li><a href="#">Guide des tailles</a></li>
+        <li><a href="#">Livraison</a></li>
+        <li><a href="#">Retours</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="mailto:contact@divineglame.sn">contact@divineglame.sn</a></li>
+        <li><a href="tel:+221771234567">+221 77 123 45 67</a></li>
+        <li><a href="#">Dakar, Sénégal</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 Divine Glamé Store. Tous droits réservés.</span>
+    <span>Fait avec ♥ au Sénégal</span>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+  // Cart Management
+  let cart = JSON.parse(localStorage.getItem('divineCart') || '[]');
+  updateCartCount();
+
+  function updateCartCount() {
+    const total = cart.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('cart-count').textContent = total;
+  }
+
+  function addToCart(product) {
+    const existing = cart.find(i => i.id === product.id && i.size === product.size);
+    if (existing) existing.qty += 1;
+    else cart.push({ ...product, qty: 1 });
+    localStorage.setItem('divineCart', JSON.stringify(cart));
+    updateCartCount();
+    showToast(`✨ ${product.name} ajouté au panier`);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function toggleSearch() {
+    const o = document.getElementById('search-overlay');
+    o.classList.toggle('active');
+    if (o.classList.contains('active')) document.getElementById('search-input').focus();
+  }
+
+  function doSearch(q) {
+    if(q.trim()) window.location.href = `/shop?search=${encodeURIComponent(q)}`;
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    nav.style.height = window.scrollY > 50 ? '60px' : '72px';
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

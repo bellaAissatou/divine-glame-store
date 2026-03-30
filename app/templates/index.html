@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+{% block title %}Divine Glamé Store — Mode Féminine de Luxe{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── HERO ── */
+  .hero {
+    height: 100vh; position: relative;
+    display: flex; align-items: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1400') center/cover;
+    transform: scale(1.05);
+    animation: heroZoom 8s ease-out forwards;
+  }
+  @keyframes heroZoom { to { transform: scale(1); } }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(105deg, rgba(10,10,10,0.82) 40%, rgba(10,10,10,0.3) 100%);
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 80px; max-width: 700px;
+    animation: fadeUp 1s 0.3s both;
+  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:translateY(0); } }
+  .hero-badge {
+    display: inline-block;
+    font-size: 0.7rem; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--gold); border: 1px solid var(--gold);
+    padding: 6px 16px; margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 300;
+    color: var(--white); line-height: 1.05;
+    margin-bottom: 24px;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold-light); display: block; }
+  .hero p {
+    color: rgba(255,255,255,0.65);
+    font-size: 1rem; max-width: 440px;
+    margin-bottom: 40px; line-height: 1.8;
+  }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+  .hero-scroll {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-8px)} }
+  .hero-scroll i { font-size: 1rem; }
+
+  /* ── TICKER ── */
+  .ticker {
+    background: var(--gold); color: var(--noir);
+    padding: 12px 0; overflow: hidden;
+    font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase; font-weight: 500;
+  }
+  .ticker-track {
+    display: flex; gap: 48px;
+    animation: tickerScroll 20s linear infinite;
+    width: max-content;
+  }
+  @keyframes tickerScroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .ticker-item::before { content: '✦'; margin-right: 48px; }
+
+  /* ── SECTIONS ── */
+  .section { padding: 100px 80px; }
+  .section-header { text-align: center; margin-bottom: 64px; }
+  .section-label {
+    display: block; font-size: 0.7rem; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 300; line-height: 1.15;
+    color: var(--noir);
+  }
+  .section-title em { font-style: italic; color: var(--gold-dark); }
+
+  /* ── PRODUCT GRID ── */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 32px;
+  }
+  .product-card {
+    position: relative; overflow: hidden;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .product-card:hover { transform: translateY(-8px); }
+  .product-image {
+    aspect-ratio: 3/4; overflow: hidden;
+    position: relative; background: var(--cream);
+  }
+  .product-image img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.8s ease;
+  }
+  .product-card:hover .product-image img { transform: scale(1.08); }
+  .product-badge {
+    position: absolute; top: 16px; left: 16px;
+    background: var(--noir); color: var(--gold);
+    font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase;
+    padding: 5px 10px; font-weight: 500;
+  }
+  .product-badge.sale { background: var(--gold); color: var(--noir); }
+  .product-actions {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 16px;
+    transform: translateY(100%);
+    transition: transform 0.4s;
+    display: flex; gap: 8px;
+  }
+  .product-card:hover .product-actions { transform: translateY(0); }
+  .product-info { padding: 16px 4px; }
+  .product-info h3 {
+    font-family: var(--font-display);
+    font-size: 1.1rem; font-weight: 400;
+    margin-bottom: 6px;
+  }
+  .product-price { display: flex; gap: 10px; align-items: baseline; }
+  .price-current { font-size: 0.95rem; font-weight: 500; color: var(--noir); }
+  .price-original { font-size: 0.82rem; text-decoration: line-through; color: var(--smoke); }
+  .price-discount { font-size: 0.75rem; color: #C0392B; font-weight: 500; }
+
+  /* ── CATEGORIES GRID ── */
+  .categories-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: auto auto; gap: 16px;
+  }
+  .cat-card {
+    position: relative; overflow: hidden;
+    aspect-ratio: 4/3;
+    cursor: pointer;
+  }
+  .cat-card:first-child { grid-row: span 2; aspect-ratio: unset; }
+  .cat-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s; }
+  .cat-card:hover img { transform: scale(1.06); }
+  .cat-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);
+    display: flex; flex-direction: column;
+    justify-content: flex-end; padding: 24px;
+  }
+  .cat-name {
+    font-family: var(--font-display);
+    font-size: 1.6rem; color: var(--white);
+    font-weight: 300; margin-bottom: 8px;
+  }
+  .cat-link {
+    font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--gold); text-decoration: none;
+  }
+
+  /* ── BANNER ── */
+  .promo-banner {
+    background: var(--noir); color: var(--white);
+    padding: 100px 80px;
+    display: flex; align-items: center; gap: 80px;
+    position: relative; overflow: hidden;
+  }
+  .promo-banner::before {
+    content: 'GLAMÉ'; position: absolute;
+    font-family: var(--font-display);
+    font-size: 18rem; font-weight: 600;
+    color: rgba(255,255,255,0.03);
+    right: -20px; top: 50%; transform: translateY(-50%);
+    pointer-events: none; white-space: nowrap;
+  }
+  .promo-text { flex: 1; }
+  .promo-text .badge {
+    font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px; display: block;
+  }
+  .promo-text h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 300; line-height: 1.1; margin-bottom: 20px;
+  }
+  .promo-text h2 em { font-style: italic; color: var(--gold-light); }
+  .promo-text p { color: rgba(255,255,255,0.55); max-width: 380px; margin-bottom: 32px; }
+  .promo-image { flex: 0 0 420px; height: 500px; overflow: hidden; }
+  .promo-image img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ── NEWSLETTER ── */
+  .newsletter-section {
+    background: var(--cream); text-align: center;
+    padding: 80px 48px;
+  }
+  .newsletter-section h2 {
+    font-family: var(--font-display);
+    font-size: 2.5rem; font-weight: 300; margin-bottom: 12px;
+  }
+  .newsletter-section p { color: var(--smoke); margin-bottom: 32px; }
+  .newsletter-form { display: flex; gap: 0; max-width: 480px; margin: 0 auto; }
+  .newsletter-form input {
+    flex: 1; padding: 14px 20px;
+    border: 1px solid rgba(0,0,0,0.15); border-right: none;
+    font-family: var(--font-body); font-size: 0.9rem; outline: none;
+    background: var(--white);
+  }
+
+  @media(max-width: 900px) {
+    .section { padding: 60px 24px; }
+    .hero-content { padding: 0 24px; }
+    .promo-banner { flex-direction: column; padding: 60px 24px; }
+    .promo-image { flex: none; width: 100%; height: 300px; }
+    .categories-grid { grid-template-columns: 1fr 1fr; }
+    .cat-card:first-child { grid-column: span 2; aspect-ratio: 16/7; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <span class="hero-badge">Nouvelle Collection 2024</span>
+    <h1>L'Art de<br><em>S'Habiller</em></h1>
+    <p>Découvrez notre sélection exclusive de mode féminine, où chaque pièce est pensée pour sublimer votre élégance naturelle.</p>
+    <div class="hero-actions">
+      <a href="/shop" class="btn btn-gold">Explorer la Collection</a>
+      <a href="/shop?featured=true" class="btn btn-outline">Nos Coups de Cœur</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Découvrir</span>
+    <i class="fas fa-chevron-down"></i>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker-track">
+    <span class="ticker-item">Livraison gratuite dès 50 000 FCFA</span>
+    <span class="ticker-item">Nouvelles Arrivées chaque semaine</span>
+    <span class="ticker-item">Retours gratuits sous 14 jours</span>
+    <span class="ticker-item">Paiement sécurisé</span>
+    <span class="ticker-item">Livraison gratuite dès 50 000 FCFA</span>
+    <span class="ticker-item">Nouvelles Arrivées chaque semaine</span>
+    <span class="ticker-item">Retours gratuits sous 14 jours</span>
+    <span class="ticker-item">Paiement sécurisé</span>
+  </div>
+</div>
+
+<!-- FEATURED PRODUCTS -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-label">Sélection Exclusive</span>
+    <h2 class="section-title">Nos Pièces <em>Signatures</em></h2>
+  </div>
+  <div class="products-grid">
+    {% for product in featured %}
+    <div class="product-card">
+      <div class="product-image">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy"/>
+        {% if product.new_arrival %}<span class="product-badge">Nouveau</span>{% endif %}
+        {% if product.original_price and product.original_price > product.price %}
+        <span class="product-badge sale" style="left:auto;right:16px">-{{ ((1 - product.price/product.original_price)*100)|int }}%</span>
+        {% endif %}
+        <div class="product-actions">
+          <button class="btn btn-gold" style="flex:1;padding:12px" onclick='addToCart({"id":{{product.id}},"name":"{{product.name}}","price":{{product.price}},"image":"{{product.image_url}}","size":"M"})'>
+            <i class="fas fa-shopping-bag"></i> Ajouter
+          </button>
+          <a href="/product/{{ product.id }}" class="btn btn-dark" style="padding:12px 16px">
+            <i class="fas fa-eye"></i>
+          </a>
+        </div>
+      </div>
+      <div class="product-info">
+        <h3><a href="/product/{{ product.id }}" style="text-decoration:none;color:inherit">{{ product.name }}</a></h3>
+        <div class="product-price">
+          <span class="price-current">{{ "{:,.0f}".format(product.price) }} FCFA</span>
+          {% if product.original_price %}<span class="price-original">{{ "{:,.0f}".format(product.original_price) }} FCFA</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div style="text-align:center;margin-top:48px">
+    <a href="/shop" class="btn btn-dark">Voir Toute la Collection</a>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section" style="background:var(--cream);padding-top:80px">
+  <div class="section-header">
+    <span class="section-label">Explorer</span>
+    <h2 class="section-title">Nos <em>Univers</em></h2>
+  </div>
+  <div class="categories-grid">
+    <div class="cat-card">
+      <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800" alt="Robes"/>
+      <div class="cat-overlay">
+        <div class="cat-name">Robes</div>
+        <a href="/shop?category=robes" class="cat-link">Découvrir →</a>
+      </div>
+    </div>
+    <div class="cat-card">
+      <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600" alt="Hauts"/>
+      <div class="cat-overlay">
+        <div class="cat-name">Hauts</div>
+        <a href="/shop?category=hauts" class="cat-link">Découvrir →</a>
+      </div>
+    </div>
+    <div class="cat-card">
+      <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600" alt="Sacs"/>
+      <div class="cat-overlay">
+        <div class="cat-name">Sacs</div>
+        <a href="/shop?category=sacs" class="cat-link">Découvrir →</a>
+      </div>
+    </div>
+    <div class="cat-card">
+      <img src="https://images.unsplash.com/photo-1594938374182-a55e3e9c3dc4?w=600" alt="Pantalons"/>
+      <div class="cat-overlay">
+        <div class="cat-name">Pantalons</div>
+        <a href="/shop?category=pantalons" class="cat-link">Découvrir →</a>
+      </div>
+    </div>
+    <div class="cat-card">
+      <img src="https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=600" alt="Accessoires"/>
+      <div class="cat-overlay">
+        <div class="cat-name">Accessoires</div>
+        <a href="/shop?category=accessoires" class="cat-link">Découvrir →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROMO BANNER -->
+<section class="promo-banner">
+  <div class="promo-text">
+    <span class="badge">Édition Limitée</span>
+    <h2>Nouvelles <em>Arrivées</em></h2>
+    <p>Des pièces uniques conçues pour la femme moderne qui embrasse son style avec confiance et grâce.</p>
+    <a href="/shop?new=true" class="btn btn-gold">Découvrir Maintenant</a>
+  </div>
+  <div class="promo-image">
+    <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=700" alt="New Arrivals"/>
+  </div>
+</section>
+
+<!-- NEW ARRIVALS -->
+{% if new_arrivals %}
+<section class="section">
+  <div class="section-header">
+    <span class="section-label">Vient d'Arriver</span>
+    <h2 class="section-title">Nouveautés <em>Fraîches</em></h2>
+  </div>
+  <div class="products-grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">
+    {% for product in new_arrivals %}
+    <div class="product-card">
+      <div class="product-image">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy"/>
+        <span class="product-badge">Nouveau</span>
+        <div class="product-actions">
+          <button class="btn btn-gold" style="flex:1;padding:12px" onclick='addToCart({"id":{{product.id}},"name":"{{product.name}}","price":{{product.price}},"image":"{{product.image_url}}","size":"M"})'>
+            Ajouter au panier
+          </button>
+        </div>
+      </div>
+      <div class="product-info">
+        <h3><a href="/product/{{ product.id }}" style="text-decoration:none;color:inherit">{{ product.name }}</a></h3>
+        <div class="product-price">
+          <span class="price-current">{{ "{:,.0f}".format(product.price) }} FCFA</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- NEWSLETTER -->
+<section class="newsletter-section">
+  <h2>Restez <em style="font-style:italic;color:var(--gold-dark)">Inspirée</em></h2>
+  <p>Abonnez-vous pour recevoir nos dernières nouveautés et offres exclusives</p>
+  <div class="newsletter-form">
+    <input type="email" id="nl-email" placeholder="Votre adresse email..."/>
+    <button class="btn btn-gold" onclick="subscribeNewsletter()">S'abonner</button>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function subscribeNewsletter() {
+  const email = document.getElementById('nl-email').value;
+  if (!email) return;
+  const res = await fetch('/api/newsletter', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ email })
+  });
+  const data = await res.json();
+  showToast(data.message || '✨ Merci de votre inscription!');
+  document.getElementById('nl-email').value = '';
+}
+</script>
+{% endblock %}

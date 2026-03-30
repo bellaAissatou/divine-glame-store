@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Commander — Divine Glamé Store{% endblock %}
+{% block extra_css %}
+<style>
+  .checkout-page { max-width: 1100px; margin: 0 auto; padding: 60px 48px; }
+  .checkout-page h1 { font-family: var(--font-display); font-size: 2.5rem; font-weight: 300; margin-bottom: 48px; }
+  .checkout-layout { display: grid; grid-template-columns: 1fr 380px; gap: 48px; }
+  .form-section { margin-bottom: 36px; }
+  .form-section h3 { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; font-weight: 500; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 0.75rem; letter-spacing: 1px; margin-bottom: 8px; font-weight: 500; }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: 14px 16px;
+    border: 1px solid rgba(0,0,0,0.15); outline: none;
+    font-family: var(--font-body); font-size: 0.9rem;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group textarea:focus { border-color: var(--gold); }
+  .order-summary { background: var(--cream); padding: 32px; position: sticky; top: 100px; }
+  .order-summary h3 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 300; margin-bottom: 20px; }
+  .order-item { display: flex; gap: 12px; margin-bottom: 16px; align-items: center; }
+  .order-item img { width: 60px; height: 75px; object-fit: cover; }
+  .order-item-name { font-size: 0.85rem; font-weight: 400; }
+  .order-item-price { font-size: 0.85rem; color: var(--smoke); }
+  .divider { border: none; border-top: 1px solid rgba(0,0,0,0.08); margin: 20px 0; }
+  .total-row { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 8px; }
+  .total-row.grand { font-weight: 600; font-size: 1rem; }
+  #success-message {
+    display: none; text-align: center; padding: 60px 0;
+  }
+  #success-message i { font-size: 4rem; color: var(--gold); display: block; margin-bottom: 20px; }
+  #success-message h2 { font-family: var(--font-display); font-size: 2rem; margin-bottom: 12px; font-weight: 300; }
+  @media(max-width:900px){
+    .checkout-page { padding: 40px 20px; }
+    .checkout-layout { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+  <h1>Finaliser ma <em style="font-style:italic;color:var(--gold-dark)">Commande</em></h1>
+
+  <div id="checkout-form">
+    <div class="checkout-layout">
+      <div>
+        <div class="form-section">
+          <h3>Informations Personnelles</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Prénom</label>
+              <input type="text" id="first-name" placeholder="Fatou"/>
+            </div>
+            <div class="form-group">
+              <label>Nom</label>
+              <input type="text" id="last-name" placeholder="Diallo"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Adresse Email</label>
+            <input type="email" id="email" placeholder="fatou@example.com"/>
+          </div>
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input type="tel" id="phone" placeholder="+221 77 XXX XX XX"/>
+          </div>
+        </div>
+        <div class="form-section">
+          <h3>Adresse de Livraison</h3>
+          <div class="form-group">
+            <label>Adresse</label>
+            <input type="text" id="address" placeholder="123 Rue de la Paix, Plateau"/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Ville</label>
+              <input type="text" id="city" value="Dakar"/>
+            </div>
+            <div class="form-group">
+              <label>Quartier</label>
+              <input type="text" id="district" placeholder="Almadies"/>
+            </div>
+          </div>
+        </div>
+        <div class="form-section">
+          <h3>Mode de Paiement</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <label style="display:flex;align-items:center;gap:10px;padding:14px;border:1px solid var(--noir);cursor:pointer;font-size:0.85rem">
+              <input type="radio" name="payment" value="wave" checked/> Wave Money
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;padding:14px;border:1px solid rgba(0,0,0,0.15);cursor:pointer;font-size:0.85rem">
+              <input type="radio" name="payment" value="orange"/> Orange Money
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;padding:14px;border:1px solid rgba(0,0,0,0.15);cursor:pointer;font-size:0.85rem">
+              <input type="radio" name="payment" value="card"/> Carte Bancaire
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;padding:14px;border:1px solid rgba(0,0,0,0.15);cursor:pointer;font-size:0.85rem">
+              <input type="radio" name="payment" value="delivery"/> Paiement à la livraison
+            </label>
+          </div>
+        </div>
+        <button class="btn btn-gold" style="width:100%;padding:18px;font-size:0.85rem" onclick="placeOrder()">
+          Confirmer la Commande
+        </button>
+      </div>
+
+      <div class="order-summary">
+        <h3>Votre Commande</h3>
+        <div id="order-items"></div>
+        <hr class="divider"/>
+        <div id="order-totals"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="success-message">
+    <i class="fas fa-check-circle"></i>
+    <h2>Commande Confirmée!</h2>
+    <p>Merci pour votre achat. Vous recevrez une confirmation par email.</p>
+    <p style="color:var(--smoke);margin-top:8px">Numéro de commande: <strong id="order-num"></strong></p>
+    <a href="/shop" class="btn btn-gold" style="margin-top:32px">Continuer mes Achats</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const cart = JSON.parse(localStorage.getItem('divineCart') || '[]');
+const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
+const shipping = subtotal >= 50000 ? 0 : 3500;
+const total = subtotal + shipping;
+
+document.getElementById('order-items').innerHTML = cart.map(i => `
+  <div class="order-item">
+    <img src="${i.image}" alt="${i.name}"/>
+    <div>
+      <div class="order-item-name">${i.name}</div>
+      <div class="order-item-price">${i.size} · Qté: ${i.qty}</div>
+      <div class="order-item-price" style="font-weight:500;color:var(--noir)">${(i.price*i.qty).toLocaleString('fr-FR')} FCFA</div>
+    </div>
+  </div>`).join('');
+
+document.getElementById('order-totals').innerHTML = `
+  <div class="total-row"><span>Sous-total</span><span>${subtotal.toLocaleString('fr-FR')} FCFA</span></div>
+  <div class="total-row"><span>Livraison</span><span>${shipping===0?'Gratuite':shipping.toLocaleString('fr-FR')+' FCFA'}</span></div>
+  <div class="total-row grand" style="margin-top:8px;padding-top:12px;border-top:1px solid rgba(0,0,0,0.1)"><span>Total</span><span>${total.toLocaleString('fr-FR')} FCFA</span></div>`;
+
+async function placeOrder() {
+  const name = `${document.getElementById('first-name').value} ${document.getElementById('last-name').value}`.trim();
+  const email = document.getElementById('email').value;
+  if (!name || !email) { showToast('⚠️ Veuillez remplir les champs requis'); return; }
+
+  const res = await fetch('/api/orders', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name, email, phone: document.getElementById('phone').value,
+      address: `${document.getElementById('address').value}, ${document.getElementById('district').value}, ${document.getElementById('city').value}`,
+      items: cart, total })
+  });
+  const data = await res.json();
+  if (data.success) {
+    localStorage.removeItem('divineCart');
+    updateCartCount();
+    document.getElementById('checkout-form').style.display = 'none';
+    document.getElementById('success-message').style.display = 'block';
+    document.getElementById('order-num').textContent = '#DG' + String(data.order_id).padStart(5, '0');
+  }
+}
+</script>
+{% endblock %}

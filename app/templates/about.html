@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}À Propos — Divine Glamé Store{% endblock %}
+{% block extra_css %}
+<style>
+  .about-hero {
+    height: 60vh; position: relative; display: flex; align-items: center; justify-content: center; text-align: center;
+    background: url('https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400') center/cover;
+  }
+  .about-hero::before { content:''; position:absolute; inset:0; background:rgba(0,0,0,0.6); }
+  .about-hero-text { position: relative; z-index: 2; color: var(--white); }
+  .about-hero-text h1 { font-family: var(--font-display); font-size: clamp(3rem,7vw,6rem); font-weight: 300; }
+  .about-hero-text h1 em { font-style: italic; color: var(--gold-light); }
+  .about-section { max-width: 900px; margin: 0 auto; padding: 80px 48px; text-align: center; }
+  .about-section h2 { font-family: var(--font-display); font-size: 2.5rem; font-weight: 300; margin-bottom: 24px; }
+  .about-section p { color: var(--smoke); line-height: 2; font-size: 1rem; margin-bottom: 20px; }
+  .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; padding: 60px 80px; background: var(--cream); }
+  .value-card { text-align: center; }
+  .value-card i { font-size: 2rem; color: var(--gold); margin-bottom: 16px; display: block; }
+  .value-card h3 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 400; margin-bottom: 10px; }
+  .value-card p { font-size: 0.85rem; color: var(--smoke); line-height: 1.8; }
+  .team-section { padding: 80px; text-align: center; }
+  .team-section h2 { font-family: var(--font-display); font-size: 2.5rem; font-weight: 300; margin-bottom: 48px; }
+  .api-status { background: var(--noir); color: var(--white); padding: 60px 80px; }
+  .api-status h3 { font-family: var(--font-display); font-size: 1.8rem; font-weight: 300; margin-bottom: 8px; color: var(--gold); }
+  .api-status p { color: rgba(255,255,255,0.5); margin-bottom: 32px; font-size: 0.9rem; }
+  .api-endpoints { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .endpoint {
+    background: rgba(255,255,255,0.05); padding: 16px 20px;
+    border-left: 3px solid var(--gold);
+    font-family: monospace; font-size: 0.82rem;
+  }
+  .endpoint .method { color: var(--gold); margin-right: 10px; font-weight: bold; }
+  .endpoint .path { color: rgba(255,255,255,0.8); }
+  .endpoint .desc { color: rgba(255,255,255,0.35); font-size: 0.75rem; display: block; margin-top: 4px; }
+  #health-status { padding: 16px; background: rgba(255,255,255,0.05); margin-top: 24px; font-family: monospace; font-size: 0.82rem; color: rgba(255,255,255,0.6); }
+  @media(max-width:768px){ .values-grid { grid-template-columns: 1fr; padding: 40px 24px; } .api-status { padding: 40px 24px; } .team-section { padding: 40px 24px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="about-hero">
+  <div class="about-hero-text">
+    <h1>Notre <em>Histoire</em></h1>
+  </div>
+</div>
+
+<div class="about-section">
+  <h2>Divine Glamé Store</h2>
+  <p>Née de la passion pour la mode africaine contemporaine, Divine Glamé Store est bien plus qu'une boutique — c'est un espace où l'élégance rencontre l'authenticité culturelle.</p>
+  <p>Fondée à Dakar, notre marque célèbre la femme africaine moderne, audacieuse et raffinée. Chaque collection est pensée pour sublimer votre silhouette tout en honorant les riches traditions textiles du continent.</p>
+</div>
+
+<div class="values-grid">
+  <div class="value-card">
+    <i class="fas fa-gem"></i>
+    <h3>Qualité Premium</h3>
+    <p>Des matières soigneusement sélectionnées pour leur durabilité, leur confort et leur rendu visuel exceptionnel.</p>
+  </div>
+  <div class="value-card">
+    <i class="fas fa-leaf"></i>
+    <h3>Mode Responsable</h3>
+    <p>Nous privilégions des processus de fabrication éthiques et des partenariats avec des artisans locaux.</p>
+  </div>
+  <div class="value-card">
+    <i class="fas fa-heart"></i>
+    <h3>Style Inclusif</h3>
+    <p>La beauté n'a pas de taille. Nos collections sont disponibles du XS au XXL pour toutes les morphologies.</p>
+  </div>
+</div>
+
+<!-- API STATUS -->
+<div class="api-status">
+  <h3>API REST — Documentation</h3>
+  <p>Divine Glamé Store expose une API RESTful pour l'intégration avec d'autres services</p>
+  <div class="api-endpoints">
+    <div class="endpoint"><span class="method">GET</span><span class="path">/api/products</span><span class="desc">Liste tous les produits</span></div>
+    <div class="endpoint"><span class="method">GET</span><span class="path">/api/products/:id</span><span class="desc">Détail d'un produit</span></div>
+    <div class="endpoint"><span class="method">GET</span><span class="path">/api/categories</span><span class="desc">Liste les catégories</span></div>
+    <div class="endpoint"><span class="method">POST</span><span class="path">/api/orders</span><span class="desc">Créer une commande</span></div>
+    <div class="endpoint"><span class="method">POST</span><span class="path">/api/newsletter</span><span class="desc">S'abonner à la newsletter</span></div>
+    <div class="endpoint"><span class="method">GET</span><span class="path">/api/health</span><span class="desc">Statut du service</span></div>
+  </div>
+  <div id="health-status">Chargement du statut...</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+fetch('/api/health').then(r=>r.json()).then(d=>{
+  document.getElementById('health-status').innerHTML =
+    `<span style="color:var(--gold)">●</span> Status: <strong style="color:#2ecc71">${d.status.toUpperCase()}</strong> · Service: ${d.service} · Database: <strong style="color:${d.database==='connected'?'#2ecc71':'#e74c3c'}">${d.database}</strong> · ${new Date(d.timestamp).toLocaleString('fr-FR')}`;
+}).catch(()=>{
+  document.getElementById('health-status').textContent = '● Service indisponible';
+});
+</script>
+{% endblock %}

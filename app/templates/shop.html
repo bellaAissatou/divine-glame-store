@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Boutique — Divine Glamé Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .shop-header {
+    background: var(--noir);
+    padding: 80px 80px 48px;
+    color: var(--white);
+  }
+  .shop-header h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 300;
+  }
+  .shop-header h1 em { font-style: italic; color: var(--gold-light); }
+  .breadcrumb {
+    font-size: 0.75rem; letter-spacing: 1px;
+    color: rgba(255,255,255,0.4); margin-bottom: 16px;
+  }
+  .breadcrumb a { color: var(--gold); text-decoration: none; }
+
+  .shop-layout { display: flex; gap: 48px; padding: 48px 80px; }
+  
+  /* FILTERS SIDEBAR */
+  .sidebar { flex: 0 0 240px; }
+  .filter-group { margin-bottom: 36px; }
+  .filter-title {
+    font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase;
+    font-weight: 500; margin-bottom: 16px;
+    padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+  .filter-list { list-style: none; }
+  .filter-list li { margin-bottom: 8px; }
+  .filter-list a {
+    font-size: 0.85rem; text-decoration: none;
+    color: var(--smoke); transition: color 0.2s;
+    display: flex; justify-content: space-between;
+  }
+  .filter-list a:hover, .filter-list a.active { color: var(--noir); font-weight: 500; }
+  .filter-list a.active { color: var(--gold-dark); }
+
+  /* PRODUCTS AREA */
+  .products-area { flex: 1; }
+  .shop-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 32px;
+  }
+  .results-count { font-size: 0.85rem; color: var(--smoke); }
+  .sort-select {
+    border: 1px solid rgba(0,0,0,0.15); padding: 10px 16px;
+    font-family: var(--font-body); font-size: 0.82rem;
+    background: var(--white); cursor: pointer; outline: none;
+  }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 28px;
+  }
+  .product-card { position: relative; overflow: hidden; cursor: pointer; transition: var(--transition); }
+  .product-card:hover { transform: translateY(-6px); }
+  .product-image { aspect-ratio: 3/4; overflow: hidden; background: var(--cream); position: relative; }
+  .product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s; }
+  .product-card:hover .product-image img { transform: scale(1.07); }
+  .product-badge { position: absolute; top: 12px; left: 12px; background: var(--noir); color: var(--gold); font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase; padding: 4px 8px; }
+  .product-badge.sale { background: var(--gold); color: var(--noir); left: auto; right: 12px; }
+  .quick-add {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 12px;
+    transform: translateY(100%); transition: transform 0.35s;
+  }
+  .product-card:hover .quick-add { transform: translateY(0); }
+  .product-info { padding: 14px 2px; }
+  .product-info h3 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 400; margin-bottom: 4px; }
+  .product-info h3 a { text-decoration: none; color: inherit; }
+  .product-price { display: flex; gap: 8px; align-items: baseline; }
+  .price-current { font-size: 0.9rem; font-weight: 500; }
+  .price-original { font-size: 0.78rem; text-decoration: line-through; color: var(--smoke); }
+
+  /* PAGINATION */
+  .pagination { display: flex; gap: 8px; margin-top: 48px; justify-content: center; }
+  .page-btn {
+    width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(0,0,0,0.1); text-decoration: none; font-size: 0.85rem;
+    color: var(--dark); transition: all 0.2s;
+  }
+  .page-btn.active { background: var(--noir); color: var(--white); border-color: var(--noir); }
+  .page-btn:hover:not(.active) { border-color: var(--gold); color: var(--gold); }
+
+  .no-products { text-align: center; padding: 80px 0; color: var(--smoke); }
+  .no-products i { font-size: 3rem; margin-bottom: 16px; display: block; color: var(--gold-light); }
+
+  @media(max-width: 900px) {
+    .shop-layout { flex-direction: column; padding: 24px; }
+    .shop-header { padding: 60px 24px 32px; }
+    .sidebar { flex: none; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="shop-header">
+  <div class="breadcrumb"><a href="/">Accueil</a> / Boutique{% if current_category %} / {{ current_category|title }}{% endif %}</div>
+  <h1>Notre <em>Boutique</em></h1>
+</div>
+
+<div class="shop-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="filter-group">
+      <div class="filter-title">Catégories</div>
+      <ul class="filter-list">
+        <li><a href="/shop" class="{{ 'active' if not current_category }}">Tout voir</a></li>
+        {% for cat in categories %}
+        <li><a href="/shop?category={{ cat.slug }}" class="{{ 'active' if current_category == cat.slug }}">{{ cat.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="filter-group">
+      <div class="filter-title">Prix</div>
+      <ul class="filter-list">
+        <li><a href="/shop?{{ 'category='+current_category+'&' if current_category }}max=30000">Moins de 30 000 FCFA</a></li>
+        <li><a href="/shop?{{ 'category='+current_category+'&' if current_category }}min=30000&max=60000">30 000 – 60 000 FCFA</a></li>
+        <li><a href="/shop?{{ 'category='+current_category+'&' if current_category }}min=60000">Plus de 60 000 FCFA</a></li>
+      </ul>
+    </div>
+    <div class="filter-group">
+      <div class="filter-title">Nouveautés</div>
+      <ul class="filter-list">
+        <li><a href="/shop?new=true">Nouvelles arrivées</a></li>
+        <li><a href="/shop?featured=true">Coups de cœur</a></li>
+        <li><a href="/shop?sale=true">Promotions</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- PRODUCTS -->
+  <div class="products-area">
+    <div class="shop-toolbar">
+      <span class="results-count">{{ products.total }} article{{ 's' if products.total > 1 }}</span>
+      <select class="sort-select" onchange="window.location.href=this.value">
+        <option value="/shop?{% if current_category %}category={{ current_category }}&{% endif %}sort=newest" {{ 'selected' if sort=='newest' }}>Plus récents</option>
+        <option value="/shop?{% if current_category %}category={{ current_category }}&{% endif %}sort=price_asc" {{ 'selected' if sort=='price_asc' }}>Prix croissant</option>
+        <option value="/shop?{% if current_category %}category={{ current_category }}&{% endif %}sort=price_desc" {{ 'selected' if sort=='price_desc' }}>Prix décroissant</option>
+      </select>
+    </div>
+
+    {% if products.items %}
+    <div class="products-grid">
+      {% for product in products.items %}
+      <div class="product-card">
+        <div class="product-image">
+          <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy"/>
+          {% if product.new_arrival %}<span class="product-badge">Nouveau</span>{% endif %}
+          {% if product.original_price and product.original_price > product.price %}
+          <span class="product-badge sale">-{{ ((1 - product.price/product.original_price)*100)|int }}%</span>
+          {% endif %}
+          <div class="quick-add">
+            <button class="btn btn-gold" style="width:100%;padding:12px" 
+              onclick='addToCart({"id":{{product.id}},"name":"{{product.name}}","price":{{product.price}},"image":"{{product.image_url}}","size":"M"})'>
+              <i class="fas fa-shopping-bag"></i> Ajouter au panier
+            </button>
+          </div>
+        </div>
+        <div class="product-info">
+          <h3><a href="/product/{{ product.id }}">{{ product.name }}</a></h3>
+          <div class="product-price">
+            <span class="price-current">{{ "{:,.0f}".format(product.price) }} FCFA</span>
+            {% if product.original_price %}<span class="price-original">{{ "{:,.0f}".format(product.original_price) }} FCFA</span>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- PAGINATION -->
+    {% if products.pages > 1 %}
+    <div class="pagination">
+      {% if products.has_prev %}
+      <a href="?page={{ products.prev_num }}" class="page-btn"><i class="fas fa-chevron-left"></i></a>
+      {% endif %}
+      {% for p in products.iter_pages() %}
+        {% if p %}
+        <a href="?page={{ p }}" class="page-btn {{ 'active' if p == products.page }}">{{ p }}</a>
+        {% endif %}
+      {% endfor %}
+      {% if products.has_next %}
+      <a href="?page={{ products.next_num }}" class="page-btn"><i class="fas fa-chevron-right"></i></a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="no-products">
+      <i class="fas fa-search"></i>
+      <p>Aucun article trouvé pour cette recherche.</p>
+      <a href="/shop" class="btn btn-dark" style="margin-top:24px">Voir tous les articles</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

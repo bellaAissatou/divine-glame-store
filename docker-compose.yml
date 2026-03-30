@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  # ──────────────────────────────────
+  # PostgreSQL Database
+  # ──────────────────────────────────
+  db:
+    image: postgres:15-alpine
+    container_name: divine_glame_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: divine_glame
+      POSTGRES_USER: divine_user
+      POSTGRES_PASSWORD: divine_pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - divine_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U divine_user -d divine_glame"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ──────────────────────────────────
+  # Flask Application
+  # ──────────────────────────────────
+  web:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: divine_glame_web
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://divine_user:divine_pass@db:5432/divine_glame
+      SECRET_KEY: divine-glame-super-secret-key-2024
+      FLASK_ENV: production
+      FLASK_DEBUG: "false"
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - divine_network
+    volumes:
+      - ./app/static:/app/static
+
+  # ──────────────────────────────────
+  # Nginx Reverse Proxy
+  # ──────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: divine_glame_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./app/static:/var/www/static
+    depends_on:
+      - web
+    networks:
+      - divine_network
+
+# ──────────────────────────────────
+# Docker Network (réseau interne)
+# ──────────────────────────────────
+networks:
+  divine_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# ──────────────────────────────────
+# Volumes persistants
+# ──────────────────────────────────
+volumes:
+  postgres_data:
+    driver: local
